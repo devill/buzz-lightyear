@@ -1,26 +1,28 @@
 from buzz.agent import Agent
+from buzz.display import display
 from buzz.llm import OllamaConnectionError
 
 
 def main():
     try:
         agent = Agent()
-        print("🚀 Buzz Lightyear ready! Type 'exit' to quit.\n")
+        display.system("🚀 Buzz Lightyear ready! Type 'exit' to quit.\n")
 
         while True:
-            user_input = input("You: ").strip()
+            display.user_prompt()
+            user_input = input().strip()
             if user_input.lower() in ("exit", "quit"):
                 break
             if user_input:
-                print(f"Buzz: {agent.run(user_input)}\n")
+                display.assistant_prompt(agent.run(user_input))
 
     except KeyboardInterrupt:
-        print("\n")
+        display.system("\n")
     except OllamaConnectionError as e:
-        print(f"Error: {e}")
+        display.error(str(e))
         return 1
 
-    print("To infinity and beyond! 👋")
+    display.system("To infinity and beyond! 👋")
     return 0
 
 
