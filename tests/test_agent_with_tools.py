@@ -23,7 +23,6 @@ class TestAgentDetectsToolCalls:
 
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "The file contains: Hello, World!"
         ]
@@ -31,21 +30,20 @@ class TestAgentDetectsToolCalls:
         agent = Agent(llm_client=mock_llm, display=mock_display)
         result = agent.run("Read the test file")
 
-        assert mock_llm.call_count == 3
+        assert mock_llm.call_count == 2
         assert "Hello, World!" in result
 
     def test_returns_response_when_no_tool_call(self, mock_display):
         """Agent should return response directly when no tool call present."""
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             "I can help you with that! What would you like to do?"
         ]
 
         agent = Agent(llm_client=mock_llm, display=mock_display)
         result = agent.run("Hello!")
 
-        assert mock_llm.call_count == 2
+        assert mock_llm.call_count == 1
         assert result == "I can help you with that! What would you like to do?"
 
 
@@ -59,7 +57,6 @@ class TestAgentExecutesTools:
 
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "The file says: This is the readme content."
         ]
@@ -67,9 +64,9 @@ class TestAgentExecutesTools:
         agent = Agent(llm_client=mock_llm, display=mock_display)
         agent.run("Read readme.txt")
 
-        # Check that third call includes tool result (skip summary call)
-        third_call_messages = mock_llm.call_args_list[2][0][0]
-        tool_result_message = third_call_messages[-1]
+        # Check that second call includes tool result
+        second_call_messages = mock_llm.call_args_list[1][0][0]
+        tool_result_message = second_call_messages[-1]
         assert tool_result_message["role"] == "user"
         assert "This is the readme content." in tool_result_message["content"]
 
@@ -80,7 +77,6 @@ class TestAgentExecutesTools:
 
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "Done"
         ]
@@ -98,7 +94,6 @@ class TestAgentExecutesTools:
 
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             f'TOOL >> ListFiles {{"path": "{tmp_path}"}}',
             "I found 2 files and 1 directory."
         ]
@@ -106,8 +101,8 @@ class TestAgentExecutesTools:
         agent = Agent(llm_client=mock_llm, display=mock_display)
         agent.run("List the files")
 
-        third_call_messages = mock_llm.call_args_list[2][0][0]
-        tool_result = third_call_messages[-1]["content"]
+        second_call_messages = mock_llm.call_args_list[1][0][0]
+        tool_result = second_call_messages[-1]["content"]
         assert "file1.py" in tool_result
         assert "file2.txt" in tool_result
         assert "subdir/" in tool_result
@@ -120,7 +115,6 @@ class TestAgentToolErrorHandling:
         """Agent should handle tool errors and let LLM respond."""
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             'TOOL >> ReadFile {"path": "/nonexistent/file.txt"}',
             "I couldn't read that file because it doesn't exist."
         ]
@@ -128,9 +122,9 @@ class TestAgentToolErrorHandling:
         agent = Agent(llm_client=mock_llm, display=mock_display)
         result = agent.run("Read /nonexistent/file.txt")
 
-        # Third call should include error message
-        third_call_messages = mock_llm.call_args_list[2][0][0]
-        tool_result = third_call_messages[-1]["content"]
+        # Second call should include error message
+        second_call_messages = mock_llm.call_args_list[1][0][0]
+        tool_result = second_call_messages[-1]["content"]
         assert "Error" in tool_result
 
 
@@ -140,14 +134,12 @@ class TestAgentToolLoopLimit:
     def test_limits_consecutive_tool_calls(self, mock_display):
         """Agent should stop after max consecutive tool calls."""
         mock_llm = Mock()
-        # First call is summary, rest are tool calls
-        mock_llm.side_effect = ["session_summary"] + ['TOOL >> ReadFile {"path": "somefile.txt"}'] * 51
+        mock_llm.side_effect = ['TOOL >> ReadFile {"path": "somefile.txt"}'] * 51
 
         agent = Agent(llm_client=mock_llm, display=mock_display)
         result = agent.run("List all the things")
 
-        # 1 summary + 50 tool loop calls
-        assert mock_llm.call_count == 51
+        assert mock_llm.call_count == 50
         assert result == ""
         mock_display.error.assert_called_once()
 
@@ -162,7 +154,6 @@ class TestAgentMessageHistory:
 
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "The file content is: content"
         ]

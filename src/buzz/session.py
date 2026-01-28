@@ -8,7 +8,7 @@ class Session:
     def __init__(self, llm_client, sessions_dir=None):
         self._llm_client = llm_client
         self._messages = []
-        self._sessions_dir = Path(sessions_dir) if sessions_dir else Path(".sessions")
+        self._sessions_dir = Path(sessions_dir) if sessions_dir else None
         self._session_file = None
 
     @property
@@ -26,6 +26,9 @@ class Session:
 
     def _add_message(self, message: dict):
         self._messages.append(message)
+
+        if self._sessions_dir is None:
+            return
 
         if message["role"] == "user" and self._session_file is None:
             self._create_session_file(message["content"])
@@ -61,3 +64,16 @@ class Session:
     def _persist_message(self, message: dict):
         with open(self._session_file, "a") as f:
             f.write(json.dumps(message) + "\n")
+
+    @classmethod
+    def load(cls, filepath, llm_client):
+        filepath = Path(filepath)
+        session = cls(llm_client=llm_client, sessions_dir=filepath.parent)
+        session._session_file = filepath
+
+        with open(filepath) as f:
+            for line in f:
+                if line.strip():
+                    session._messages.append(json.loads(line))
+
+        return session
