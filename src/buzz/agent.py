@@ -1,9 +1,10 @@
 import json
 import re
 from pathlib import Path
+
 from buzz.llm import chat
 from buzz.session import Session
-from buzz.tools import ReadFile, ListFiles
+from buzz.tools import registry
 from buzz.display import TerminalDisplay, display as default_display
 
 AGENT_MD_PATH = Path(__file__).parent.parent.parent / "AGENT.md"
@@ -16,7 +17,12 @@ class Agent:
         self.display = display if display is not None else default_display
 
         self._session = Session(llm_client=self.llm_client)
-        self._session.system(AGENT_MD_PATH.read_text().strip())
+        self._session.system(self._build_system_prompt())
+
+    def _build_system_prompt(self) -> str:
+        base_prompt = AGENT_MD_PATH.read_text().strip()
+        tools_section = f"Available tools:\n{registry.format_for_prompt()}"
+        return f"{base_prompt}\n\n{tools_section}"
 
     def run(self, user_input: str) -> str:
         self._session.user(user_input)
@@ -48,14 +54,7 @@ class Agent:
 
     def _call_tool(self, name, params):
         self.display.tool_call(f"{name}({params})")
-
-        if name == "ReadFile":
-            result, summary = ReadFile.do(params["path"])
-        elif name == "ListFiles":
-            result, summary = ListFiles.do(params.get("path", "."))
-        else:
-            result = summary = f"Error: Unknown tool '{name}'"
-
+        result, summary = registry.execute(name, params)
         self.display.tool_response(summary)
         self._session.user(f"Tool result:\n{result}")
 

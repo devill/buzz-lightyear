@@ -2,6 +2,9 @@ from pathlib import Path
 
 
 class ListFiles:
+    description = "List contents of a directory"
+    parameters = {"path": {"required": False}}
+
     @staticmethod
     def do(path: str = ".") -> tuple[str, str]:
         try:

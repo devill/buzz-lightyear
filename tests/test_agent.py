@@ -11,18 +11,16 @@ def mock_llm_client():
     return mock
 
 
-@pytest.fixture
-def expected_system_prompt():
-    return AGENT_MD_PATH.read_text().strip()
-
-
 class TestAgentInitialization:
-    def test_initializes_with_system_prompt_in_history(self, mock_llm_client, expected_system_prompt):
+    def test_initializes_with_system_prompt_in_history(self, mock_llm_client):
         agent = Agent(llm_client=mock_llm_client)
 
         assert len(agent.messages) == 1
         assert agent.messages[0]["role"] == "system"
-        assert agent.messages[0]["content"] == expected_system_prompt
+        system_prompt = agent.messages[0]["content"]
+        assert "Buzz Lightyear" in system_prompt
+        assert "Available tools:" in system_prompt
+        assert "ReadFile" in system_prompt
 
     def test_accepts_custom_llm_client(self, mock_llm_client):
         agent = Agent(llm_client=mock_llm_client)

@@ -89,3 +89,47 @@ class TestListFiles:
 
         assert "empty" in content.lower()
         assert "0 items" in summary
+
+
+class TestToolRegistry:
+    def test_all_tools_registered(self):
+        from buzz.tools.registry import registry
+
+        tool_names = [tool.__name__ for tool in registry.tools]
+        assert "ReadFile" in tool_names
+        assert "ListFiles" in tool_names
+
+    def test_get_returns_tool_class(self):
+        from buzz.tools.registry import registry
+
+        tool = registry.get("ReadFile")
+
+        assert tool is not None
+        assert tool.__name__ == "ReadFile"
+        assert tool.description
+        assert tool.parameters
+
+    def test_get_returns_none_for_unknown(self):
+        from buzz.tools.registry import registry
+
+        tool = registry.get("nonexistent_tool")
+
+        assert tool is None
+
+    def test_execute_calls_do_method(self, tmp_path):
+        from buzz.tools.registry import registry
+
+        test_file = tmp_path / "test.txt"
+        test_file.write_text("Test content")
+
+        result, summary = registry.execute("ReadFile", {"path": str(test_file)})
+
+        assert result == "Test content"
+
+    def test_execute_handles_unknown_tool(self):
+        from buzz.tools.registry import registry
+
+        result, summary = registry.execute("fake_tool", {})
+
+        assert "Error" in result
+        assert "fake_tool" in result

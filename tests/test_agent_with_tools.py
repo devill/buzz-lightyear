@@ -133,6 +133,22 @@ class TestAgentToolErrorHandling:
         tool_result = third_call_messages[-1]["content"]
         assert "Error" in tool_result
 
+    def test_handles_unknown_tool(self, mock_display):
+        mock_llm = Mock()
+        mock_llm.side_effect = [
+            "session_summary",  # Session summary generation
+            'TOOL >> UnknownTool {"param": "value"}',
+            "Sorry, I tried to use a tool that doesn't exist."
+        ]
+
+        agent = Agent(llm_client=mock_llm, display=mock_display)
+        agent.run("Do something")
+
+        third_call_messages = mock_llm.call_args_list[2][0][0]
+        tool_result = third_call_messages[-1]["content"]
+        assert "Error" in tool_result
+        assert "UnknownTool" in tool_result
+
 
 class TestAgentToolLoopLimit:
     """Tests for preventing infinite tool loops."""
