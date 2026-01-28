@@ -6,11 +6,14 @@ AGENT_MD_PATH = Path(__file__).parent.parent.parent / "AGENT.md"
 
 
 class Agent:
-    def __init__(self, llm_client=None):
+    def __init__(self, llm_client=None, sessions_dir=None, resume_from=None):
         self.llm_client = llm_client if llm_client is not None else chat
 
-        self._session = Session(llm_client=self.llm_client)
-        self._session.system(AGENT_MD_PATH.read_text().strip())
+        if resume_from:
+            self._session = Session.load(resume_from, llm_client=self.llm_client)
+        else:
+            self._session = Session(llm_client=self.llm_client, sessions_dir=sessions_dir)
+            self._session.system(AGENT_MD_PATH.read_text().strip())
 
     def run(self, user_input: str) -> str:
         self._session.user(user_input)
