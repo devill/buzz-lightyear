@@ -1,11 +1,12 @@
 from buzz.tools.read_file import ReadFile
 from buzz.tools.list_files import ListFiles
 from buzz.tools.edit_file import EditFile
+from buzz.tools.run_command import RunCommand
 
 
 class ToolRegistry:
     def __init__(self, tools=None):
-        self.tools = tools if tools is not None else [ReadFile, ListFiles, EditFile]
+        self.tools = tools if tools is not None else [ReadFile, ListFiles, EditFile, RunCommand]
 
     def format_for_prompt(self) -> str:
         lines = []

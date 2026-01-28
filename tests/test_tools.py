@@ -151,6 +151,7 @@ class TestToolRegistry:
         assert "ReadFile" in tool_names
         assert "ListFiles" in tool_names
         assert "EditFile" in tool_names
+        assert "RunCommand" in tool_names
 
     def test_get_returns_tool_class(self):
         from buzz.tools.registry import registry
