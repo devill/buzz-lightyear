@@ -26,6 +26,18 @@ class TestTerminalDisplay:
         assert "Buzz:" in out
         assert "test response" in out
 
+    def test_tool_call_has_ansi_codes(self, display, capsys):
+        display.tool_call("ReadFile test.txt")
+        out = capsys.readouterr().out
+        assert "\033[" in out
+        assert "ReadFile test.txt" in out
+
+    def test_tool_response_has_ansi_codes(self, display, capsys):
+        display.tool_response("file contents here")
+        out = capsys.readouterr().out
+        assert "\033[" in out
+        assert "file contents here" in out
+
     def test_error_has_ansi_codes(self, display, capsys):
         display.error("something went wrong")
         out = capsys.readouterr().out

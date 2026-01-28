@@ -14,7 +14,9 @@ def main():
             if user_input.lower() in ("exit", "quit"):
                 break
             if user_input:
-                display.assistant_prompt(agent.run(user_input))
+                response = agent.run(user_input)
+                if response:
+                    display.assistant_prompt(response)
 
     except KeyboardInterrupt:
         display.system("\n")
