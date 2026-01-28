@@ -10,6 +10,7 @@ TOOL >> ToolName {"param": "value"}
 
 Parameters must be valid JSON.
 When using a tool, output ONLY the tool call line - no other text in that message.
+You can include multiple tool calls on separate lines.
 
 Example - creating a NEW file (old_text must be empty, file must NOT exist):
 TOOL >> EditFile {"path": "hello.txt", "old_text": "", "new_text": "Hello world"}

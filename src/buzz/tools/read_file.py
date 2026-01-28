@@ -3,7 +3,13 @@ from pathlib import Path
 
 class ReadFile:
     description = "Read contents of a file"
-    parameters = {"path": {"required": True}}
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Path to the file to read",
+            "required": True,
+        },
+    }
 
     @staticmethod
     def do(path: str) -> tuple[str, str]:

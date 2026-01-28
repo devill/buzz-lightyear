@@ -1,9 +1,3 @@
-"""Terminal display with semantic ANSI colors.
-
-All terminal output goes through this module - no print() calls elsewhere.
-"""
-
-
 class TerminalDisplay:
     _RESET = "\033[0m"
     _USER_PROMPT = 95

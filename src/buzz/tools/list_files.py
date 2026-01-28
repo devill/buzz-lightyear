@@ -3,7 +3,13 @@ from pathlib import Path
 
 class ListFiles:
     description = "List contents of a directory"
-    parameters = {"path": {"required": False}}
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Directory path (default: current directory)",
+            "required": False,
+        },
+    }
 
     @staticmethod
     def do(path: str = ".") -> tuple[str, str]:
