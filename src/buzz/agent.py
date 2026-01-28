@@ -12,12 +12,15 @@ MAX_TOOL_CALLS = 50
 
 
 class Agent:
-    def __init__(self, llm_client=None, display: TerminalDisplay = None):
+    def __init__(self, llm_client=None, display: TerminalDisplay = None, sessions_dir=None, resume_from=None):
         self.llm_client = llm_client if llm_client is not None else chat
         self.display = display if display is not None else default_display
 
-        self._session = Session(llm_client=self.llm_client)
-        self._session.system(self._build_system_prompt())
+        if resume_from:
+            self._session = Session.load(resume_from, llm_client=self.llm_client)
+        else:
+            self._session = Session(llm_client=self.llm_client, sessions_dir=sessions_dir)
+            self._session.system(self._build_system_prompt())
 
     def _build_system_prompt(self) -> str:
         base_prompt = AGENT_MD_PATH.read_text().strip()

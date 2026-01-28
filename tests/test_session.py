@@ -83,3 +83,33 @@ class TestSessionPersistence:
         assert len(lines) == 2
         assert json.loads(lines[0]) == {"role": "user", "content": "Hello"}
         assert json.loads(lines[1]) == {"role": "assistant", "content": "Hi there!"}
+
+
+class TestSessionLoad:
+    def test_loads_messages_from_file(self, mock_llm_client, sessions_dir):
+        sessions_dir.mkdir(parents=True)
+        session_file = sessions_dir / "test_session.jsonl"
+        session_file.write_text(
+            '{"role": "system", "content": "Be helpful"}\n'
+            '{"role": "user", "content": "Hello"}\n'
+            '{"role": "assistant", "content": "Hi there!"}\n'
+        )
+
+        session = Session.load(session_file, llm_client=mock_llm_client)
+
+        assert len(session.messages) == 3
+        assert session.messages[0] == {"role": "system", "content": "Be helpful"}
+        assert session.messages[1] == {"role": "user", "content": "Hello"}
+        assert session.messages[2] == {"role": "assistant", "content": "Hi there!"}
+
+    def test_continues_persisting_to_same_file(self, mock_llm_client, sessions_dir):
+        sessions_dir.mkdir(parents=True)
+        session_file = sessions_dir / "test_session.jsonl"
+        session_file.write_text('{"role": "user", "content": "Hello"}\n')
+
+        session = Session.load(session_file, llm_client=mock_llm_client)
+        session.assistant("Hi there!")
+
+        lines = session_file.read_text().strip().split("\n")
+        assert len(lines) == 2
+        assert json.loads(lines[1]) == {"role": "assistant", "content": "Hi there!"}
