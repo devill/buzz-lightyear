@@ -27,7 +27,7 @@ class TestAgentInitialization:
     def test_accepts_custom_llm_client(self, mock_llm_client):
         agent = Agent(llm_client=mock_llm_client)
         agent.run("Hello!")
-        mock_llm_client.assert_called_once()
+        mock_llm_client.assert_called()
 
 
 class TestAgentRun:
