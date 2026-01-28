@@ -91,6 +91,27 @@ class TestAgentExecutesTools:
         mock_display.tool_call.assert_called_once()
         mock_display.tool_response.assert_called_once()
 
+    def test_executes_list_files_tool(self, tmp_path, mock_display):
+        (tmp_path / "file1.py").write_text("content")
+        (tmp_path / "file2.txt").write_text("content")
+        (tmp_path / "subdir").mkdir()
+
+        mock_llm = Mock()
+        mock_llm.side_effect = [
+            "session_summary",  # Session summary generation
+            f'TOOL >> ListFiles {{"path": "{tmp_path}"}}',
+            "I found 2 files and 1 directory."
+        ]
+
+        agent = Agent(llm_client=mock_llm, display=mock_display)
+        agent.run("List the files")
+
+        third_call_messages = mock_llm.call_args_list[2][0][0]
+        tool_result = third_call_messages[-1]["content"]
+        assert "file1.py" in tool_result
+        assert "file2.txt" in tool_result
+        assert "subdir/" in tool_result
+
 
 class TestAgentToolErrorHandling:
     """Tests for agent handling tool errors."""

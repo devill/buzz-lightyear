@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from buzz.llm import chat
 from buzz.session import Session
-from buzz.tools import ReadFile
+from buzz.tools import ReadFile, ListFiles
 from buzz.display import TerminalDisplay, display as default_display
 
 AGENT_MD_PATH = Path(__file__).parent.parent.parent / "AGENT.md"
@@ -51,6 +51,8 @@ class Agent:
 
         if name == "ReadFile":
             result, summary = ReadFile.do(params["path"])
+        elif name == "ListFiles":
+            result, summary = ListFiles.do(params.get("path", "."))
         else:
             result = summary = f"Error: Unknown tool '{name}'"
 
