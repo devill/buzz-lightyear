@@ -1,3 +1,5 @@
+import json
+import re
 from pathlib import Path
 from buzz.llm import chat
 from buzz.session import Session
@@ -24,24 +26,33 @@ class Agent:
         for _ in range(MAX_TOOL_CALLS):
             response = self._call_llm()
 
-            paths = self._parse_tool_calls(response)
+            tool_calls = self._parse_tool_calls(response)
 
-            if not paths:
+            if not tool_calls:
                 return response
 
-            for path in paths:
-                self._call_read_file_tool(path)
+            for name, params in tool_calls:
+                self._call_tool(name, params)
 
         self.display.error(f"Reached tool call limit ({MAX_TOOL_CALLS})")
         return ""
 
     def _parse_tool_calls(self, response):
-        return [l.split("TOOL >> ReadFile ")[1].strip() for l in response.split("\n") if "TOOL >> " in l]
+        tool_calls = []
+        for match in re.finditer(r'TOOL >> (\w+) (\{[^\n]*\})', response):
+            try:
+                tool_calls.append((match.group(1), json.loads(match.group(2))))
+            except json.JSONDecodeError:
+                pass
+        return tool_calls
 
-    def _call_read_file_tool(self, path):
-        self.display.tool_call(f"ReadFile {path}")
+    def _call_tool(self, name, params):
+        self.display.tool_call(f"{name}({params})")
 
-        result, summary = ReadFile.do(path)
+        if name == "ReadFile":
+            result, summary = ReadFile.do(params["path"])
+        else:
+            result = summary = f"Error: Unknown tool '{name}'"
 
         self.display.tool_response(summary)
         self._session.user(f"Tool result:\n{result}")

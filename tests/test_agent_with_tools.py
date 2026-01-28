@@ -24,7 +24,7 @@ class TestAgentDetectsToolCalls:
         mock_llm = Mock()
         mock_llm.side_effect = [
             "session_summary",  # Session summary generation
-            f"TOOL >> ReadFile {test_file}",
+            f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "The file contains: Hello, World!"
         ]
 
@@ -60,7 +60,7 @@ class TestAgentExecutesTools:
         mock_llm = Mock()
         mock_llm.side_effect = [
             "session_summary",  # Session summary generation
-            f"TOOL >> ReadFile {test_file}",
+            f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "The file says: This is the readme content."
         ]
 
@@ -81,7 +81,7 @@ class TestAgentExecutesTools:
         mock_llm = Mock()
         mock_llm.side_effect = [
             "session_summary",  # Session summary generation
-            f"TOOL >> ReadFile {test_file}",
+            f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "Done"
         ]
 
@@ -100,7 +100,7 @@ class TestAgentToolErrorHandling:
         mock_llm = Mock()
         mock_llm.side_effect = [
             "session_summary",  # Session summary generation
-            "TOOL >> ReadFile /nonexistent/file.txt",
+            'TOOL >> ReadFile {"path": "/nonexistent/file.txt"}',
             "I couldn't read that file because it doesn't exist."
         ]
 
@@ -120,7 +120,7 @@ class TestAgentToolLoopLimit:
         """Agent should stop after max consecutive tool calls."""
         mock_llm = Mock()
         # First call is summary, rest are tool calls
-        mock_llm.side_effect = ["session_summary"] + ["TOOL >> ReadFile somefile.txt"] * 51
+        mock_llm.side_effect = ["session_summary"] + ['TOOL >> ReadFile {"path": "somefile.txt"}'] * 51
 
         agent = Agent(llm_client=mock_llm, display=mock_display)
         result = agent.run("List all the things")
@@ -142,7 +142,7 @@ class TestAgentMessageHistory:
         mock_llm = Mock()
         mock_llm.side_effect = [
             "session_summary",  # Session summary generation
-            f"TOOL >> ReadFile {test_file}",
+            f'TOOL >> ReadFile {{"path": "{test_file}"}}',
             "The file content is: content"
         ]
 
