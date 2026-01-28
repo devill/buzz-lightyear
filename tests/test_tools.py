@@ -4,6 +4,7 @@ import pytest
 
 from buzz.tools.read_file import ReadFile
 from buzz.tools.list_files import ListFiles
+from buzz.tools.edit_file import EditFile
 
 
 class TestReadFile:
@@ -91,6 +92,57 @@ class TestListFiles:
         assert "0 items" in summary
 
 
+class TestEditFile:
+    def test_replaces_text_in_existing_file(self, tmp_path):
+        test_file = tmp_path / "test.txt"
+        test_file.write_text("Hello, World!")
+
+        result, summary = EditFile.do(str(test_file), "World", "Python")
+
+        assert test_file.read_text() == "Hello, Python!"
+
+    def test_creates_file_if_not_exists(self, tmp_path):
+        new_file = tmp_path / "new_file.txt"
+
+        result, summary = EditFile.do(str(new_file), "", "New content")
+
+        assert new_file.exists()
+        assert new_file.read_text() == "New content"
+
+    def test_returns_error_when_old_text_not_found(self, tmp_path):
+        test_file = tmp_path / "test.txt"
+        test_file.write_text("Hello, World!")
+
+        result, summary = EditFile.do(str(test_file), "Python", "Ruby")
+
+        assert "Error" in result
+
+    def test_replaces_first_occurrence_only(self, tmp_path):
+        test_file = tmp_path / "test.txt"
+        test_file.write_text("Hello Hello Hello")
+
+        EditFile.do(str(test_file), "Hello", "Hi")
+
+        assert test_file.read_text() == "Hi Hello Hello"
+
+    def test_creates_parent_directories(self, tmp_path):
+        nested_file = tmp_path / "sub" / "dir" / "file.txt"
+
+        EditFile.do(str(nested_file), "", "Content")
+
+        assert nested_file.exists()
+        assert nested_file.read_text() == "Content"
+
+    def test_rejects_empty_old_text_on_existing_file(self, tmp_path):
+        test_file = tmp_path / "existing.txt"
+        test_file.write_text("Existing content")
+
+        result, summary = EditFile.do(str(test_file), "", "New content")
+
+        assert "Error" in result
+        assert test_file.read_text() == "Existing content"
+
+
 class TestToolRegistry:
     def test_all_tools_registered(self):
         from buzz.tools.registry import registry
@@ -98,6 +150,7 @@ class TestToolRegistry:
         tool_names = [tool.__name__ for tool in registry.tools]
         assert "ReadFile" in tool_names
         assert "ListFiles" in tool_names
+        assert "EditFile" in tool_names
 
     def test_get_returns_tool_class(self):
         from buzz.tools.registry import registry

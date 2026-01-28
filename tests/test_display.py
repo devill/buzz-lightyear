@@ -44,3 +44,13 @@ class TestTerminalDisplay:
         assert "\033[" in out
         assert "Error:" in out
         assert "something went wrong" in out
+
+    def test_removed_returns_colored_string(self, display):
+        result = display.removed("deleted text")
+        assert "\033[" in result
+        assert "deleted text" in result
+
+    def test_added_returns_colored_string(self, display):
+        result = display.added("new text")
+        assert "\033[" in result
+        assert "new text" in result

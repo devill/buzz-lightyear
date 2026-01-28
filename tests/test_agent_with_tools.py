@@ -112,6 +112,22 @@ class TestAgentExecutesTools:
         assert "file2.txt" in tool_result
         assert "subdir/" in tool_result
 
+    def test_executes_edit_file_tool(self, tmp_path, mock_display):
+        test_file = tmp_path / "code.py"
+        test_file.write_text('print("hello")')
+
+        mock_llm = Mock()
+        mock_llm.side_effect = [
+            "session_summary",  # Session summary generation
+            f'TOOL >> EditFile {{"path": "{test_file}", "old_text": "hello", "new_text": "world"}}',
+            "I've updated the file."
+        ]
+
+        agent = Agent(llm_client=mock_llm, display=mock_display)
+        agent.run("Change hello to world")
+
+        assert test_file.read_text() == 'print("world")'
+
 
 class TestAgentToolErrorHandling:
     """Tests for agent handling tool errors."""
