@@ -49,6 +49,7 @@ class Agent:
     def _call_llm(self) -> str:
         response = self.llm_client(list(self._session.messages))
         self._session.assistant(response)
+
         return response
 
     @property
