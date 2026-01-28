@@ -1,3 +1,4 @@
+import json
 import pytest
 from unittest.mock import Mock
 
@@ -104,3 +105,50 @@ class TestConversationContext:
         assert second_call_args[2]["role"] == "assistant"
         assert second_call_args[3]["role"] == "user"
         assert second_call_args[3]["content"] == "Second message"
+
+
+class TestAgentResume:
+    def test_resumes_session_from_file(self, mock_llm_client, tmp_path):
+        sessions_dir = tmp_path / ".sessions"
+        sessions_dir.mkdir()
+        session_file = sessions_dir / "previous_session.jsonl"
+        session_file.write_text(
+            '{"role": "system", "content": "Be helpful"}\n'
+            '{"role": "user", "content": "Hello"}\n'
+            '{"role": "assistant", "content": "Hi there!"}\n'
+        )
+
+        agent = Agent(llm_client=mock_llm_client, resume_from=session_file)
+
+        assert len(agent.messages) == 3
+        assert agent.messages[0]["content"] == "Be helpful"
+        assert agent.messages[1]["content"] == "Hello"
+        assert agent.messages[2]["content"] == "Hi there!"
+
+    def test_does_not_add_system_prompt_when_resuming(self, mock_llm_client, tmp_path, expected_system_prompt):
+        sessions_dir = tmp_path / ".sessions"
+        sessions_dir.mkdir()
+        session_file = sessions_dir / "previous_session.jsonl"
+        session_file.write_text('{"role": "system", "content": "Custom prompt"}\n')
+
+        agent = Agent(llm_client=mock_llm_client, resume_from=session_file)
+
+        system_messages = [m for m in agent.messages if m["role"] == "system"]
+        assert len(system_messages) == 1
+        assert system_messages[0]["content"] == "Custom prompt"
+        assert system_messages[0]["content"] != expected_system_prompt
+
+    def test_can_continue_conversation_after_resume(self, mock_llm_client, tmp_path):
+        sessions_dir = tmp_path / ".sessions"
+        sessions_dir.mkdir()
+        session_file = sessions_dir / "previous_session.jsonl"
+        session_file.write_text('{"role": "system", "content": "Be helpful"}\n')
+
+        mock_llm_client.return_value = "New response"
+        agent = Agent(llm_client=mock_llm_client, resume_from=session_file)
+        response = agent.run("Continue please")
+
+        assert response == "New response"
+        assert len(agent.messages) == 3
+        assert agent.messages[1]["content"] == "Continue please"
+        assert agent.messages[2]["content"] == "New response"
