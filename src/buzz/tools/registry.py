@@ -9,12 +9,14 @@ class ToolRegistry:
     def format_for_prompt(self) -> str:
         lines = []
         for tool in self.tools:
-            param_parts = [
+            param_names = [
                 name if info.get("required") else f"{name}?"
                 for name, info in tool.parameters.items()
             ]
-            params_str = ", ".join(param_parts)
+            params_str = ", ".join(param_names)
             lines.append(f"- {tool.__name__}({params_str}): {tool.description}")
+            for name, info in tool.parameters.items():
+                lines.append(f"  - {name} ({info['type']}): {info['description']}")
         return "\n".join(lines)
 
     def get(self, name: str):
