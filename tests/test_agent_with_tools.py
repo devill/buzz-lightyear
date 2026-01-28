@@ -113,7 +113,6 @@ class TestAgentExecutesTools:
 
         mock_llm = Mock()
         mock_llm.side_effect = [
-            "session_summary",  # Session summary generation
             f'TOOL >> EditFile {{"path": "{test_file}", "old_text": "hello", "new_text": "world"}}',
             "I've updated the file."
         ]

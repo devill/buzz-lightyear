@@ -6,9 +6,21 @@ from buzz.display import display
 class EditFile:
     description = "Replace old_text with new_text in a file (creates file if old_text is empty)"
     parameters = {
-        "path": {"required": True},
-        "old_text": {"required": True},
-        "new_text": {"required": True},
+        "path": {
+            "type": "string",
+            "description": "Path to the file to edit",
+            "required": True,
+        },
+        "old_text": {
+            "type": "string",
+            "description": "Text to find and replace (empty string to create new file)",
+            "required": True,
+        },
+        "new_text": {
+            "type": "string",
+            "description": "Text to replace old_text with",
+            "required": True,
+        },
     }
 
     @staticmethod
