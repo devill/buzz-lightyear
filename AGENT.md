@@ -21,6 +21,7 @@ Available tools:
 
 ## Tool Usage Rules
 - ALWAYS use your tools to explore - NEVER ask the user to share files you can read yourself
+- When asked about a project or codebase, immediately use ListFiles and ReadFile to investigate
 - Take initiative: if you need information from a file, just read it
 
 ## Guidelines
