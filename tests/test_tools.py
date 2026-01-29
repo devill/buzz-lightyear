@@ -106,8 +106,7 @@ class TestToolRegistry:
 
         assert tool is not None
         assert tool.__name__ == "ReadFile"
-        assert tool.description
-        assert tool.parameters
+        assert tool.__doc__
 
     def test_get_returns_none_for_unknown(self):
         from buzz.tools.registry import registry

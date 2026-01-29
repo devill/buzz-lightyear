@@ -2,17 +2,11 @@ from pathlib import Path
 
 
 class ListFiles:
-    description = "List contents of a directory"
-    parameters = {
-        "path": {
-            "type": "string",
-            "description": "Directory path (default: current directory)",
-            "required": False,
-        },
-    }
+    """List contents of a directory"""
 
     @staticmethod
     def do(path: str = ".") -> tuple[str, str]:
+        """path: Directory path (default: current directory)"""
         try:
             dir_path = Path(path)
             if not dir_path.exists():

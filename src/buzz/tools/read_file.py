@@ -2,17 +2,11 @@ from pathlib import Path
 
 
 class ReadFile:
-    description = "Read contents of a file"
-    parameters = {
-        "path": {
-            "type": "string",
-            "description": "Path to the file to read",
-            "required": True,
-        },
-    }
+    """Read contents of a file"""
 
     @staticmethod
     def do(path: str) -> tuple[str, str]:
+        """path: Path to the file to read"""
         try:
             content = Path(path).read_text()
             line_count = len(content.split("\n"))
