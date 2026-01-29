@@ -1,6 +1,10 @@
+import inspect
+
 from buzz.tools.read_file import ReadFile
 from buzz.tools.list_files import ListFiles
 from buzz.tools.edit_file import EditFile
+
+TYPE_NAMES = {str: "string", int: "integer", bool: "boolean", float: "number"}
 
 
 class ToolRegistry:
@@ -8,20 +12,36 @@ class ToolRegistry:
         self.tools = tools if tools is not None else [ReadFile, ListFiles, EditFile]
 
     def format_for_prompt(self) -> str:
-        lines = []
+        return "\n".join(self._tool_descriptor(tool) for tool in self.tools)
 
-        for tool in self.tools:
-            lines.append(f"- {tool.__name__}({self._format_params(tool)}): {tool.description}")
-            for name, info in tool.parameters.items():
-                lines.append(f"  - {name} ({info['type']}): {info['description']}")
+    def _tool_descriptor(self, tool) -> str:
+        return "\n".join([(self._tool_header(tool))] + self._tool_parameters(tool))
 
-        return "\n".join(lines)
+    def _tool_parameters(self, tool):
+        return [f"  - {name} ({p['type']}): {p['description']}" for name, p in self._get_params(tool).items()]
 
-    def _format_params(self, tool):
-        return ", ".join([
-            name if info.get("required") else f"{name}?"
-            for name, info in tool.parameters.items()
-        ])
+    def _tool_header(self, tool) -> str:
+        return f"- {tool.__name__}({self._tool_signature(tool)}): {tool.__doc__}"
+
+    def _tool_signature(self, tool):
+        return ", ".join(
+            name if p["required"] else f"{name}?"
+            for name, p in self._get_params(tool).items()
+        )
+
+    def _get_params(self, tool) -> dict:
+        return {
+            name: {
+                "type": TYPE_NAMES.get(param.annotation, "string"),
+                "description": self._parse_docstring(tool.do.__doc__ or "").get(name, ""),
+                "required": param.default is inspect.Parameter.empty,
+            }
+            for name, param in inspect.signature(tool.do).parameters.items()
+        }
+
+    def _parse_docstring(self, docstring: str) -> dict:
+        pairs = [line.split(":", 1) for line in docstring.strip().split("\n") if ":" in line]
+        return {name.strip(): desc.strip() for name, desc in pairs}
 
     def get(self, name: str):
         for tool in self.tools:
@@ -31,11 +51,9 @@ class ToolRegistry:
 
     def execute(self, name: str, params: dict) -> tuple[str, str]:
         tool = self.get(name)
-
         if not tool:
             error = f"Error: Unknown tool '{name}'"
             return error, error
-
         return tool.do(**params)
 
 
