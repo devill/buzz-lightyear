@@ -58,9 +58,7 @@ class TestRunCommand:
     def test_has_required_class_attributes(self):
         from buzz.tools.run_command import RunCommand
 
-        assert hasattr(RunCommand, "description")
-        assert hasattr(RunCommand, "parameters")
-        assert "command" in RunCommand.parameters
+        assert RunCommand.__doc__
 
 
 class TestConsent:

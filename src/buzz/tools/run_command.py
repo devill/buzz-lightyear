@@ -4,17 +4,11 @@ from buzz.consent import ask_consent
 
 
 class RunCommand:
-    description = "Run a shell command (requires user consent)"
-    parameters = {
-        "command": {
-            "type": "string",
-            "description": "The shell command to execute",
-            "required": True,
-        },
-    }
+    """Run a shell command (requires user consent)"""
 
     @staticmethod
     def do(command: str) -> tuple[str, str]:
+        """command: The shell command to execute"""
         if not ask_consent(f"Run command: {command}"):
             return "Command execution denied by user", "Denied"
 
