@@ -4,27 +4,15 @@ from buzz.display import display
 
 
 class EditFile:
-    description = "Replace old_text with new_text in a file (creates file if old_text is empty)"
-    parameters = {
-        "path": {
-            "type": "string",
-            "description": "Path to the file to edit",
-            "required": True,
-        },
-        "old_text": {
-            "type": "string",
-            "description": "Text to find and replace (empty string to create new file)",
-            "required": True,
-        },
-        "new_text": {
-            "type": "string",
-            "description": "Text to replace old_text with",
-            "required": True,
-        },
-    }
+    """Replace old_text with new_text in a file (creates file if old_text is empty)"""
 
     @staticmethod
     def do(path: str, old_text: str, new_text: str) -> tuple[str, str]:
+        """
+        path: Path to the file to edit
+        old_text: Text to find and replace (empty string to create new file)
+        new_text: Text to replace old_text with
+        """
         file_path = Path(path)
 
         try:
